@@ -1,0 +1,17 @@
+
+# 個人設定・環境情報
+.env
+.env.*
+
+# 一時ファイル
+*.log
+*.bak
+*.tmp
+
+# OSが作成するファイル
+.DS_Store
+Thumbs.db
+
+# 個人用バックアップ・エクスポート
+backups/
+exports/

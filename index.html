@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta name="description" content="一歩ずつ、積み重ねる。学習と行動を支えるアプリ">
+  <title>積歩 - SEKIHO</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <header class="app-header">
+      <h1>積歩 <span>SEKIHO</span></h1>
+    </header>
+
+    <main>
+
+      <!-- ホーム画面 -->
+      <div id="home-page" class="page">
+
+        <section class="memo-section">
+          <h2>固定メモ</h2>
+          <div id="fixed-memo">
+            ここに大切な言葉や覚えておきたいことを表示します。
+          </div>
+        </section>
+
+        <section class="plans-section">
+          <h2>今日の予定</h2>
+          <div id="today-plans">
+            <p>今日の予定はありません</p>
+          </div>
+          <button id="add-plan-button">＋ 予定を作成する</button>
+        </section>
+
+        <section class="continuity-section">
+          <h2>継続状況</h2>
+          <div id="continuity-overview">
+            <p>登録した項目の継続状況を表示します。</p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 設定・項目管理画面 -->
+      <div id="settings-page" class="page" hidden>
+
+        <section>
+          <h2>項目の管理</h2>
+          <p>学習や活動に取り組む項目を登録します。</p>
+
+          <form id="item-form">
+
+            <div class="form-group">
+              <label for="item-name">項目名</label>
+              <input
+                type="text"
+                id="item-name"
+                placeholder="例：フランス語"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="item-methods">学習方法・活動方法</label>
+              <textarea
+                id="item-methods"
+                placeholder="1行に1つずつ入力&#10;例：音読&#10;発音練習"
+                rows="4"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="item-memo">メモ（任意）</label>
+              <textarea
+                id="item-memo"
+                placeholder="項目についてのメモ"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <button type="submit" id="save-item-button">
+              項目を登録する
+            </button>
+
+            <button type="button" id="cancel-item-edit" hidden>
+              編集をキャンセル
+            </button>
+
+          </form>
+        </section>
+
+        <section>
+          <h2>登録済みの項目</h2>
+          <div id="item-list">
+            <p>登録された項目はありません。</p>
+          </div>
+        </section>
+
+
+        <!-- 固定メモの管理 -->
+        <section>
+          <h2>固定メモの管理</h2>
+
+          <form id="fixed-memo-form">
+            <div class="form-group">
+              <label for="fixed-memo-input">メモの内容</label>
+              <textarea
+                id="fixed-memo-input"
+                placeholder="覚えておきたい言葉や大切なこと"
+                rows="4"
+              ></textarea>
+            </div>
+
+            <button type="submit" id="save-fixed-memo-button">
+              固定メモを保存する
+            </button>
+          </form>
+
+          <div id="fixed-memo-controls" hidden>
+            <button type="button" id="toggle-fixed-memo-button">
+              ホーム画面で非表示にする
+            </button>
+
+            <button type="button" id="delete-fixed-memo-button">
+              固定メモを削除する
+            </button>
+          </div>
+        </section>
+
+
+      </div>
+
+      <!-- 他の画面は今後追加 -->
+      <div id="records-page" class="page" hidden>
+        <section>
+          <h2>記録</h2>
+          <p>日付ごとの記録をここに表示します。</p>
+        </section>
+      </div>
+
+      <div id="continuity-page" class="page" hidden>
+        <section>
+          <h2>継続状況</h2>
+          <p>項目ごとの継続状況をここに表示します。</p>
+        </section>
+      </div>
+
+    </main>
+
+    <nav class="bottom-navigation">
+      <button class="nav-item active" data-page="home">ホーム</button>
+      <button class="nav-item" data-page="records">記録</button>
+      <button class="nav-item" data-page="continuity">継続状況</button>
+      <button class="nav-item" data-page="settings">設定</button>
+    </nav>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>

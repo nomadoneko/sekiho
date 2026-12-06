@@ -1,0 +1,277 @@
+
+/* =========================
+   積歩 SEKIHO
+   基本デザイン
+========================= */
+
+/* 基本設定 */
+:root {
+  --color-background: #f5f3ee;
+  --color-card: #ffffff;
+  --color-primary: #526b59;
+  --color-primary-light: #e8eee8;
+  --color-text: #333b35;
+  --color-subtext: #7c837d;
+  --color-border: #e7e6df;
+
+  --radius-card: 14px;
+  --radius-button: 10px;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* 全体 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Noto Sans JP",
+    "Yu Gothic",
+    sans-serif;
+  line-height: 1.6;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* アプリ全体 */
+#app {
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-bottom: 90px;
+}
+
+/* ヘッダー */
+.app-header {
+  padding: 24px 20px 12px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.app-header h1 span {
+  margin-left: 6px;
+  color: var(--color-subtext);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+/* メイン領域 */
+main {
+  padding: 8px 16px 24px;
+}
+
+/* 各セクション */
+main section {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+main section h2 {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 固定メモ */
+#fixed-memo {
+  padding: 12px 14px;
+  background: #f7f6f1;
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+/* 今日の予定 */
+#today-plans p {
+  margin: 0 0 14px;
+  color: var(--color-subtext);
+  font-size: 14px;
+}
+
+/* ボタン共通 */
+button {
+  border: none;
+  border-radius: var(--radius-button);
+  transition: opacity 0.2s;
+}
+
+button:active {
+  opacity: 0.7;
+}
+
+/* 予定作成ボタン */
+#add-plan-button {
+  width: 100%;
+  padding: 13px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 継続状況 */
+#continuity-overview p {
+  margin: 0;
+  color: var(--color-subtext);
+  font-size: 14px;
+}
+
+/* 下部ナビゲーション */
+.bottom-navigation {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: 100%;
+  max-width: 600px;
+  padding: 10px 4px;
+  background: #ffffff;
+  border-top: 1px solid var(--color-border);
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  padding: 10px 2px;
+  background: transparent;
+  color: var(--color-subtext);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.nav-item.active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+
+/* =========================
+   画面切り替え
+========================= */
+
+/* 画面の表示・非表示はHTMLのhidden属性で管理 */
+.page[hidden] {
+  display: none;
+}
+
+.page:not([hidden]) {
+  display: block;
+}
+
+/* 項目管理 */
+.items-section {
+  margin-top: 20px;
+}
+
+#items-list {
+  margin-bottom: 16px;
+}
+
+#items-list p {
+  color: var(--color-subtext);
+  font-size: 14px;
+}
+
+/* 項目登録ボタン */
+#add-item-button {
+  width: 100%;
+  padding: 13px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+
+/* =========================
+   固定メモの管理
+========================= */
+
+/* 入力欄 */
+#fixed-memo-form .form-group {
+  margin-bottom: 16px;
+}
+
+#fixed-memo-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#fixed-memo-input {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+#fixed-memo-input:focus {
+  outline: 2px solid var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+
+/* 保存ボタン */
+#save-fixed-memo-button {
+  width: 100%;
+  padding: 12px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 表示切り替え・削除ボタン */
+#fixed-memo-controls {
+  margin-top: 14px;
+}
+
+#fixed-memo-controls[hidden] {
+  display: none;
+}
+
+#fixed-memo-controls button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 削除ボタン */
+#delete-fixed-memo-button {
+  background: #f5e9e6 !important;
+  color: #98584d !important;
+}

@@ -1,0 +1,58 @@
+
+/* =========================
+   積歩 SEKIHO
+   画面サイズ別の調整
+========================= */
+
+/* スマートフォン */
+@media screen and (max-width: 480px) {
+
+  #app {
+    width: 100%;
+  }
+
+  .app-header {
+    padding: 20px 18px 10px;
+  }
+
+  main {
+    padding: 8px 12px 24px;
+  }
+
+  main section {
+    padding: 17px;
+    margin-bottom: 16px;
+  }
+
+  .app-header h1 {
+    font-size: 22px;
+  }
+
+  main section h2 {
+    font-size: 16px;
+  }
+
+  .nav-item {
+    font-size: 11px;
+  }
+}
+
+/* タブレット・PC */
+@media screen and (min-width: 768px) {
+
+  #app {
+    max-width: 700px;
+  }
+
+  main {
+    padding: 16px 24px 32px;
+  }
+
+  main section {
+    padding: 24px;
+  }
+
+  .bottom-navigation {
+    max-width: 700px;
+  }
+}
