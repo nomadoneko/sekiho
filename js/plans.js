@@ -11,6 +11,12 @@ import {
   deleteData
 } from "./db.js";
 
+import {
+  getRecordsByDate,
+  deleteRecord,
+  updateRecord
+} from "./records.js";
+
 /**
  * 予定を新規登録する
  */
@@ -32,9 +38,6 @@ export async function addPlan(planData) {
     throw new Error("項目を選択してください。");
   }
 
-  if (!plan.content) {
-    throw new Error("予定の内容を入力してください。");
-  }
 
   return await saveData("plans", plan);
 }
@@ -84,9 +87,6 @@ export async function updatePlan(id, planData) {
     throw new Error("項目を選択してください。");
   }
 
-  if (!updatedPlan.content) {
-    throw new Error("予定の内容を入力してください。");
-  }
 
   return await saveData("plans", updatedPlan);
 }
@@ -112,4 +112,43 @@ export async function updatePlanStatus(id, status) {
  */
 export async function deletePlan(id) {
   return await deleteData("plans", id);
+}
+
+// 予定と、それに紐づく実績を削除
+export async function deletePlanWithRecord(planId) {
+  const plan = await getData("plans", planId);
+
+  if (!plan) {
+    throw new Error("削除する予定が見つかりません。");
+  }
+
+  const records = await getRecordsByDate(plan.date);
+  const record = records.find(item => item.planId === planId);
+
+  if (record) {
+    await deleteRecord(record.id);
+  }
+
+  await deleteData("plans", planId);
+}
+
+// 予定と紐づく実績を連動して更新
+export async function updatePlanWithRecord(id, planData) {
+  const currentPlan = await getData("plans", id);
+
+  if (!currentPlan) {
+    throw new Error("指定された予定が見つかりません。");
+  }
+
+  const records = await getRecordsByDate(currentPlan.date);
+  const record = records.find(item => item.planId === id);
+
+  if (record) {
+    await updateRecord(record.id, {
+      date: planData.date,
+      itemId: Number(planData.itemId)
+    });
+  }
+
+  await updatePlan(id, planData);
 }

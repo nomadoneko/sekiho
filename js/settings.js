@@ -62,3 +62,43 @@ export async function setFixedMemoVisibility(visible) {
 
   return await saveData("settings", memo);
 }
+
+
+/**
+ * 現在進行中の日付を取得する
+ */
+export async function getActiveDate() {
+  const setting = await getData("settings", "activeDate");
+
+  // 保存済みの日付があれば、それを返す
+  if (setting) {
+    return setting.date;
+  }
+
+  // 初回起動時は今日の日付を設定して保存する
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  const date = `${year}-${month}-${day}`;
+
+  await saveActiveDate(date);
+
+  return date;
+}
+
+/**
+ * 現在進行中の日付を保存する
+ */
+export async function saveActiveDate(date) {
+  if (!date) {
+    throw new Error("日付を指定してください。");
+  }
+
+  return await saveData("settings", {
+    key: "activeDate",
+    date,
+    updatedAt: new Date().toISOString()
+  });
+}
+

@@ -1,170 +1,436 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f3ee">
-  <meta name="description" content="一歩ずつ、積み重ねる。学習と行動を支えるアプリ">
-  <title>積歩 - SEKIHO</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <meta
+      name="description"
+      content="一歩ずつ、積み重ねる。学習と行動を支えるアプリ"
+    />
+    <title>積歩 - SEKIHO</title>
 
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
-</head>
-<body>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <h1>積歩 <span>SEKIHO</span></h1>
+      </header>
 
-  <div id="app">
+      <main>
+        <!-- ホーム画面 -->
+        <div id="home-page" class="page">
+          <section class="memo-section">
+            <h2>固定メモ</h2>
+            <div id="fixed-memo">
+              ここに大切な言葉や覚えておきたいことを表示します。
+            </div>
+          </section>
 
-    <header class="app-header">
-      <h1>積歩 <span>SEKIHO</span></h1>
-    </header>
-
-    <main>
-
-      <!-- ホーム画面 -->
-      <div id="home-page" class="page">
-
-        <section class="memo-section">
-          <h2>固定メモ</h2>
-          <div id="fixed-memo">
-            ここに大切な言葉や覚えておきたいことを表示します。
-          </div>
-        </section>
-
-        <section class="plans-section">
-          <h2>今日の予定</h2>
-          <div id="today-plans">
-            <p>今日の予定はありません</p>
-          </div>
-          <button id="add-plan-button">＋ 予定を作成する</button>
-        </section>
-
-        <section class="continuity-section">
-          <h2>継続状況</h2>
-          <div id="continuity-overview">
-            <p>登録した項目の継続状況を表示します。</p>
-          </div>
-        </section>
-
-      </div>
-
-      <!-- 設定・項目管理画面 -->
-      <div id="settings-page" class="page" hidden>
-
-        <section>
-          <h2>項目の管理</h2>
-          <p>学習や活動に取り組む項目を登録します。</p>
-
-          <form id="item-form">
-
-            <div class="form-group">
-              <label for="item-name">項目名</label>
-              <input
-                type="text"
-                id="item-name"
-                placeholder="例：フランス語"
-                required
-              >
+          <section class="plans-section">
+            <div class="active-date-heading">
+              <p>進行中の活動日</p>
+              <h2 id="active-date-display"></h2>
             </div>
 
-            <div class="form-group">
-              <label for="item-methods">学習方法・活動方法</label>
-              <textarea
-                id="item-methods"
-                placeholder="1行に1つずつ入力&#10;例：音読&#10;発音練習"
-                rows="4"
-              ></textarea>
+            <h2>この日の予定</h2>
+            <div id="today-plans">
+              <p>今日の予定はありません</p>
             </div>
 
-            <div class="form-group">
-              <label for="item-memo">メモ（任意）</label>
-              <textarea
-                id="item-memo"
-                placeholder="項目についてのメモ"
-                rows="3"
-              ></textarea>
+            <button id="add-plan-button">＋ 予定を作成する</button>
+
+            <!-- 予定登録フォーム -->
+            <div id="plan-form-section" hidden>
+              <h3>予定を登録する</h3>
+
+              <form id="plan-form">
+                <div class="form-group">
+                  <label for="plan-date">日付</label>
+                  <input type="date" id="plan-date" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="plan-item">項目</label>
+                  <select id="plan-item" required>
+                    <option value="">項目を選択してください</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="plan-content">予定内容</label>
+                  <textarea
+                    id="plan-content"
+                    placeholder="取り組む内容を入力"
+                    rows="3"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="plan-method">学習方法・活動方法</label>
+                  <input
+                    type="text"
+                    id="plan-method"
+                    list="plan-method-options"
+                    placeholder="方法を選択または入力"
+                  />
+                  <datalist id="plan-method-options"></datalist>
+                </div>
+
+                <button type="submit" id="save-plan-button">
+                  予定を登録する
+                </button>
+
+                <button type="button" id="cancel-plan-button">
+                  キャンセル
+                </button>
+              </form>
             </div>
 
-            <button type="submit" id="save-item-button">
-              項目を登録する
-            </button>
+            <!-- 実績入力フォーム -->
+            <div id="record-form-section" hidden>
+              <h3>実績を記録する</h3>
 
-            <button type="button" id="cancel-item-edit" hidden>
-              編集をキャンセル
-            </button>
+              <form id="record-form">
+                <div class="form-group">
+                  <label for="record-status">実施状況</label>
+                  <select id="record-status" required>
+                    <option value="">選択してください</option>
+                    <option value="completed">実施済み</option>
+                    <option value="partial">一部実施</option>
+                    <option value="not_done">未実施</option>
+                    <option value="postponed">延期</option>
+                    <option value="cancelled">中止</option>
+                  </select>
+                </div>
 
-          </form>
-        </section>
+                <div class="form-group">
+                  <label for="record-content">実際に取り組んだ内容</label>
+                  <textarea
+                    id="record-content"
+                    placeholder="実際に取り組んだ内容"
+                    rows="3"
+                  ></textarea>
+                </div>
 
-        <section>
-          <h2>登録済みの項目</h2>
-          <div id="item-list">
-            <p>登録された項目はありません。</p>
-          </div>
-        </section>
+                <div class="form-group">
+                  <label for="record-method">実際の学習方法・活動方法</label>
+                  <input
+                    type="text"
+                    id="record-method"
+                    placeholder="実際に行った方法"
+                  />
+                </div>
 
+                <div class="form-group">
+                  <label for="record-duration">おおよその所要時間</label>
+                  <select id="record-duration">
+                    <option value="">記録しない</option>
+                    <option value="3">3分未満</option>
+                    <option value="10">10分程度</option>
+                    <option value="30">30分程度</option>
+                    <option value="60">1時間程度</option>
+                  </select>
+                </div>
 
-        <!-- 固定メモの管理 -->
-        <section>
-          <h2>固定メモの管理</h2>
+                <div class="form-group">
+                  <label for="record-reason">実施できなかった理由</label>
+                  <textarea
+                    id="record-reason"
+                    placeholder="未実施・一部実施などの理由"
+                    rows="2"
+                  ></textarea>
+                </div>
 
-          <form id="fixed-memo-form">
-            <div class="form-group">
-              <label for="fixed-memo-input">メモの内容</label>
-              <textarea
-                id="fixed-memo-input"
-                placeholder="覚えておきたい言葉や大切なこと"
-                rows="4"
-              ></textarea>
+                <div class="form-group">
+                  <label for="record-memo">気づき・メモ</label>
+                  <textarea
+                    id="record-memo"
+                    placeholder="学習中の気づきや発見"
+                    rows="3"
+                  ></textarea>
+                </div>
+
+                <button type="submit" id="save-record-button">
+                  実績を保存する
+                </button>
+
+                <button type="button" id="cancel-record-button">
+                  キャンセル
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section class="continuity-section">
+            <h2>継続状況</h2>
+            <div id="continuity-overview">
+              <p>登録した項目の継続状況を表示します。</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- 設定・項目管理画面 -->
+        <div id="settings-page" class="page" hidden>
+          <section>
+            <h2>項目の管理</h2>
+            <p>学習や活動に取り組む項目を登録します。</p>
+
+            <form id="item-form">
+              <div class="form-group">
+                <label for="item-name">項目名</label>
+                <input
+                  type="text"
+                  id="item-name"
+                  placeholder="例：フランス語"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="item-methods">学習方法・活動方法</label>
+                <textarea
+                  id="item-methods"
+                  placeholder="1行に1つずつ入力&#10;例：音読&#10;発音練習"
+                  rows="4"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="item-memo">メモ（任意）</label>
+                <textarea
+                  id="item-memo"
+                  placeholder="項目についてのメモ"
+                  rows="3"
+                ></textarea>
+              </div>
+
+              <button type="submit" id="save-item-button">
+                項目を登録する
+              </button>
+
+              <button type="button" id="cancel-item-edit" hidden>
+                編集をキャンセル
+              </button>
+            </form>
+          </section>
+
+          <section>
+            <h2>登録済みの項目</h2>
+            <div id="item-list">
+              <p>登録された項目はありません。</p>
+            </div>
+          </section>
+
+          <!-- 固定メモの管理 -->
+          <section>
+            <h2>固定メモの管理</h2>
+
+            <form id="fixed-memo-form">
+              <div class="form-group">
+                <label for="fixed-memo-input">メモの内容</label>
+                <textarea
+                  id="fixed-memo-input"
+                  placeholder="覚えておきたい言葉や大切なこと"
+                  rows="4"
+                ></textarea>
+              </div>
+
+              <button type="submit" id="save-fixed-memo-button">
+                固定メモを保存する
+              </button>
+            </form>
+
+            <div id="fixed-memo-controls" hidden>
+              <button type="button" id="toggle-fixed-memo-button">
+                ホーム画面で非表示にする
+              </button>
+
+              <button type="button" id="delete-fixed-memo-button">
+                固定メモを削除する
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 記録画面 -->
+        <div id="records-page" class="page" hidden>
+          <section>
+            <h2>記録</h2>
+
+            <div class="record-date-selector">
+              <label for="record-date">表示する日付</label>
+              <input type="date" id="record-date" />
             </div>
 
-            <button type="submit" id="save-fixed-memo-button">
-              固定メモを保存する
-            </button>
-          </form>
-
-          <div id="fixed-memo-controls" hidden>
-            <button type="button" id="toggle-fixed-memo-button">
-              ホーム画面で非表示にする
+            <button type="button" id="add-unplanned-record-button">
+              ＋ 予定外の行動を記録する
             </button>
 
-            <button type="button" id="delete-fixed-memo-button">
-              固定メモを削除する
-            </button>
-          </div>
-        </section>
+            <!-- 予定外の実績入力フォーム -->
+            <div id="unplanned-record-form-section" hidden>
+              <h3>予定外の行動を記録する</h3>
 
+              <form id="unplanned-record-form">
+                <div class="form-group">
+                  <label for="unplanned-record-date">日付</label>
+                  <input type="date" id="unplanned-record-date" required />
+                </div>
 
-      </div>
+                <div class="form-group">
+                  <label for="unplanned-record-item">項目</label>
+                  <select id="unplanned-record-item" required>
+                    <option value="">項目を選択してください</option>
+                  </select>
+                </div>
 
-      <!-- 他の画面は今後追加 -->
-      <div id="records-page" class="page" hidden>
-        <section>
-          <h2>記録</h2>
-          <p>日付ごとの記録をここに表示します。</p>
-        </section>
-      </div>
+                <!-- 新しい項目の登録 -->
+                <div class="form-group">
+                  <button type="button" id="show-new-unplanned-item-button">
+                    ＋ 新しい項目を登録する
+                  </button>
 
-      <div id="continuity-page" class="page" hidden>
-        <section>
-          <h2>継続状況</h2>
-          <p>項目ごとの継続状況をここに表示します。</p>
-        </section>
-      </div>
+                  <div id="new-unplanned-item-section" hidden>
+                    <label for="new-unplanned-item-name"> 新しい項目名 </label>
 
-    </main>
+                    <input
+                      type="text"
+                      id="new-unplanned-item-name"
+                      placeholder="例：掃除"
+                    />
 
-    <nav class="bottom-navigation">
-      <button class="nav-item active" data-page="home">ホーム</button>
-      <button class="nav-item" data-page="records">記録</button>
-      <button class="nav-item" data-page="continuity">継続状況</button>
-      <button class="nav-item" data-page="settings">設定</button>
-    </nav>
+                    <button type="button" id="save-new-unplanned-item-button">
+                      項目を登録する
+                    </button>
 
-  </div>
+                    <button type="button" id="cancel-new-unplanned-item-button">
+                      キャンセル
+                    </button>
+                  </div>
+                </div>
 
-  <script type="module" src="js/app.js"></script>
+                <div class="form-group">
+                  <label for="unplanned-record-status">実施状況</label>
+                  <select id="unplanned-record-status" required>
+                    <option value="">選択してください</option>
+                    <option value="completed">実施済み</option>
+                    <option value="partial">一部実施</option>
+                    <option value="not_done">未実施</option>
+                    <option value="postponed">延期</option>
+                    <option value="cancelled">中止</option>
+                  </select>
+                </div>
 
-</body>
+                <div class="form-group">
+                  <label for="unplanned-record-content"
+                    >実際に取り組んだ内容</label
+                  >
+                  <textarea id="unplanned-record-content" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="unplanned-record-method"
+                    >学習方法・活動方法</label
+                  >
+                  <input type="text" id="unplanned-record-method" />
+                </div>
+
+                <div class="form-group">
+                  <label for="unplanned-record-duration"
+                    >おおよその所要時間</label
+                  >
+                  <select id="unplanned-record-duration">
+                    <option value="">記録しない</option>
+                    <option value="3">3分未満</option>
+                    <option value="10">10分程度</option>
+                    <option value="30">30分程度</option>
+                    <option value="60">1時間程度</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="unplanned-record-reason"
+                    >実施できなかった理由</label
+                  >
+                  <textarea id="unplanned-record-reason" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="unplanned-record-memo">気づき・メモ</label>
+                  <textarea id="unplanned-record-memo" rows="3"></textarea>
+                </div>
+
+                <button type="submit">実績を保存する</button>
+                <button type="button" id="cancel-unplanned-record-button">
+                  キャンセル
+                </button>
+              </form>
+            </div>
+
+            <div id="records-list">
+              <p>日付ごとの記録をここに表示します。</p>
+            </div>
+
+            <!-- 一日の振り返り -->
+            <section id="daily-reflection-section">
+              <h3>一日の振り返り</h3>
+
+              <form id="daily-reflection-form">
+                <div class="form-group">
+                  <label for="daily-reflection-insights"> 今日の気づき </label>
+                  <textarea
+                    id="daily-reflection-insights"
+                    rows="3"
+                    placeholder="今日気づいたことを記録する"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="daily-reflection-improvements">
+                    改善したいこと
+                  </label>
+                  <textarea
+                    id="daily-reflection-improvements"
+                    rows="3"
+                    placeholder="次回に向けて改善したいことを記録する"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="daily-reflection-memo"> その他 </label>
+                  <textarea
+                    id="daily-reflection-memo"
+                    rows="3"
+                    placeholder="自由に記録する"
+                  ></textarea>
+                </div>
+
+                <button type="submit">振り返りを完了する</button>
+              </form>
+            </section>
+          </section>
+        </div>
+
+        <!-- 継続状況画面 -->
+        <div id="continuity-page" class="page" hidden>
+          <section>
+            <h2>継続状況</h2>
+            <p>項目ごとの継続状況をここに表示します。</p>
+          </section>
+        </div>
+      </main>
+
+      <nav class="bottom-navigation">
+        <button class="nav-item active" data-page="home">ホーム</button>
+        <button class="nav-item" data-page="records">記録</button>
+        <button class="nav-item" data-page="continuity">継続状況</button>
+        <button class="nav-item" data-page="settings">設定</button>
+      </nav>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
 </html>

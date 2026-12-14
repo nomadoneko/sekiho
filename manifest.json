@@ -1,0 +1,11 @@
+{
+  "name": "積歩 SEKIHO",
+  "short_name": "積歩",
+  "description": "一歩ずつ、積み重ねる。学習と行動を支えるアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
+  "lang": "ja"
+}
