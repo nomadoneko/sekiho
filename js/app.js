@@ -97,6 +97,7 @@ document.getElementById("record-date").value = activeDate;
     setupPlanForm();
     setupRecordForm();
     setupUnplannedRecordForm();
+    setupPlannedRecordForm();
     setupDailyReflectionForm();
     setupRecordDateSelector();
 
@@ -764,69 +765,58 @@ async function renderTodayRecords() {
 
       card.appendChild(result);
     }
+    // 実績編集・登録ボタン
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = record ? "実績を編集" : "実績を登録";
 
-// 実績編集ボタン
-const editButton = document.createElement("button");
-editButton.textContent = "実績を編集";
+    editButton.addEventListener("click", () => {
+      try {
+        const formSection = document.getElementById(
+          "planned-record-form-section",
+        );
+        const recordForm = document.getElementById("planned-record-form");
 
-editButton.addEventListener("click", async () => {
-  try {
-    const formSection = document.getElementById(
-      "unplanned-record-form-section",
-    );
-    const recordForm = document.getElementById("unplanned-record-form");
-    const itemSelect = document.getElementById("unplanned-record-item");
+        // 編集対象の実績IDと予定IDを保持
+        editingPlannedRecordId = record?.id ?? null;
+        editingPlannedRecordPlanId = plan.id;
 
-    // 編集対象の予定実績IDと予定IDを保持
-    editingPlannedRecordId = record?.id ?? null;
-    editingPlannedRecordPlanId = plan.id;
+        // フォームを初期化
+        recordForm.reset();
 
-    // 項目一覧を読み込む
-    const allItems = await getItems();
-    itemSelect.replaceChildren();
+        // 予定の日付と項目を表示
+        document.getElementById("planned-record-date").textContent =
+          plan.date;
+        document.getElementById("planned-record-item").textContent =
+          item ? item.name : "登録項目なし";
 
-    allItems.forEach((item) => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = item.name;
-      itemSelect.appendChild(option);
+        // 既存の実績内容をフォームに読み込む
+        document.getElementById("planned-record-status").value =
+          record?.status || "";
+        document.getElementById("planned-record-content").value =
+          record?.content || "";
+        document.getElementById("planned-record-method").value =
+          record?.method || plan.method || "";
+        document.getElementById("planned-record-duration").value =
+          record?.duration ?? "";
+        document.getElementById("planned-record-reason").value =
+          record?.reason || "";
+        document.getElementById("planned-record-memo").value =
+          record?.memo || "";
+
+        // 予定専用フォームを表示
+        formSection.hidden = false;
+        formSection.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      } catch (error) {
+        console.error("実績の編集フォームを開けませんでした。", error);
+        alert("編集フォームを開けませんでした。");
+      }
     });
 
-    // フォームを初期化
-    recordForm.reset();
-
-    // 予定と既存の実績内容を読み込む
-    document.getElementById("unplanned-record-date").value = plan.date;
-    itemSelect.value = String(plan.itemId);
-
-    if (record) {
-      document.getElementById("unplanned-record-status").value =
-        record.status || "";
-      document.getElementById("unplanned-record-content").value =
-        record.content || "";
-      document.getElementById("unplanned-record-method").value =
-        record.method || "";
-      document.getElementById("unplanned-record-duration").value =
-        record.duration ?? "";
-      document.getElementById("unplanned-record-reason").value =
-        record.reason || "";
-      document.getElementById("unplanned-record-memo").value =
-        record.memo || "";
-    }
-
-    // 記録画面内のフォームを表示
-    formSection.hidden = false;
-    formSection.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  } catch (error) {
-    console.error("実績の編集フォームを開けませんでした。", error);
-    alert("編集フォームを開けませんでした。");
-  }
-});
-
-card.appendChild(editButton);
+    card.appendChild(editButton);
 
     // 削除ボタン
     const deleteButton = document.createElement("button");
@@ -1239,13 +1229,9 @@ function setupUnplannedRecordForm() {
         "unplanned-record-duration",
       ).value;
 
-            // 予定した行動の編集か、予定外の行動の編集かを判定
-      const isPlannedRecord =
-        editingPlannedRecordPlanId !== null;
-
+                  // 予定外の実績データを作成
       const recordData = {
-        // 予定した行動なら元の予定IDを維持する
-        planId: isPlannedRecord ? editingPlannedRecordPlanId : null,
+        planId: null,
         date: document.getElementById("unplanned-record-date").value,
         itemId: Number(itemSelect.value),
         status,
@@ -1256,28 +1242,7 @@ function setupUnplannedRecordForm() {
         memo: document.getElementById("unplanned-record-memo").value,
       };
 
-      if (isPlannedRecord) {
-        if (editingPlannedRecordId !== null) {
-          // 既存の予定実績を更新
-          await updateRecord(editingPlannedRecordId, recordData);
-        } else {
-          // 実績が未登録なら予定に紐づけて新規登録
-          await addRecord(recordData);
-        }
-
-        // 予定の状態も更新
-        const statusLabels = {
-          completed: "実施済み",
-          partial: "一部実施",
-          not_done: "未実施",
-          postponed: "延期",
-          cancelled: "中止",
-        };
-        await updatePlanStatus(
-          editingPlannedRecordPlanId,
-          statusLabels[status],
-        );
-      } else if (editingUnplannedRecordId !== null) {
+      if (editingUnplannedRecordId !== null) {
         // 既存の予定外実績を更新
         await updateRecord(editingUnplannedRecordId, recordData);
       } else {
@@ -1301,6 +1266,100 @@ function setupUnplannedRecordForm() {
     recordForm.reset();
     formSection.hidden = true;
     editingUnplannedRecordId = null;
+  });
+}
+
+
+// 記録画面の予定専用フォームを設定
+function setupPlannedRecordForm() {
+  const formSection = document.getElementById("planned-record-form-section");
+  const recordForm = document.getElementById("planned-record-form");
+  const cancelButton = document.getElementById(
+    "cancel-planned-record-button",
+  );
+
+  // 予定実績を保存
+  recordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    try {
+      if (editingPlannedRecordPlanId === null) {
+        alert("対象の予定が指定されていません。");
+        return;
+      }
+
+      // 編集対象の予定を取得
+      const plans = await getPlansByDate(selectedRecordDate);
+      const plan = plans.find(
+        (plan) => plan.id === editingPlannedRecordPlanId,
+      );
+
+      if (!plan) {
+        alert("対象の予定が見つかりません。");
+        return;
+      }
+
+      const status = document.getElementById(
+        "planned-record-status",
+      ).value;
+      const durationValue = document.getElementById(
+        "planned-record-duration",
+      ).value;
+
+      // 予定に紐づく実績データを作成
+      const recordData = {
+        planId: plan.id,
+        date: plan.date,
+        itemId: plan.itemId,
+        status,
+        content: document.getElementById("planned-record-content").value,
+        method: document.getElementById("planned-record-method").value,
+        duration: durationValue === "" ? null : Number(durationValue),
+        reason: document.getElementById("planned-record-reason").value,
+        memo: document.getElementById("planned-record-memo").value,
+      };
+
+      // 既存の実績があれば更新、なければ新規登録
+      if (editingPlannedRecordId !== null) {
+        await updateRecord(editingPlannedRecordId, recordData);
+      } else {
+        await addRecord(recordData);
+      }
+
+      // 予定の状態も更新
+      const statusLabels = {
+        completed: "実施済み",
+        partial: "一部実施",
+        not_done: "未実施",
+        postponed: "延期",
+        cancelled: "中止",
+      };
+
+      await updatePlanStatus(plan.id, statusLabels[status]);
+
+      // フォームを閉じて編集状態を解除
+      recordForm.reset();
+      formSection.hidden = true;
+      editingPlannedRecordId = null;
+      editingPlannedRecordPlanId = null;
+
+      // 記録画面とホーム画面を更新
+      await renderTodayPlans();
+      await renderTodayRecords();
+
+      alert("実績を保存しました。");
+    } catch (error) {
+      console.error("予定実績の保存に失敗しました。", error);
+      alert("実績を保存できませんでした。");
+    }
+  });
+
+  // キャンセルボタン
+  cancelButton.addEventListener("click", () => {
+    recordForm.reset();
+    formSection.hidden = true;
+    editingPlannedRecordId = null;
+    editingPlannedRecordPlanId = null;
   });
 }
 
