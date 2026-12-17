@@ -25,6 +25,7 @@ import {
 
 import {
   addPlan,
+  getPlans,
   getPlansByDate,
   deletePlan,
   deletePlanWithRecord,
@@ -34,6 +35,7 @@ import {
 
 import {
   addRecord,
+  getRecords,
   getRecordsByDate,
   updateRecord,
   deleteRecord,
@@ -88,8 +90,8 @@ async function initializeApp() {
     activeDate = await getActiveDate();
 
     // 記録画面の初期表示日を進行中の活動日に合わせる
-selectedRecordDate = activeDate;
-document.getElementById("record-date").value = activeDate;
+    selectedRecordDate = activeDate;
+    document.getElementById("record-date").value = activeDate;
 
     setupNavigation();
     setupItemForm();
@@ -121,6 +123,7 @@ document.getElementById("record-date").value = activeDate;
     await renderFixedMemo();
     await renderTodayPlans();
     await renderTodayRecords();
+    await renderSimpleRecords();
     await renderTodayReflection();
   } catch (error) {
     console.error("アプリの初期化に失敗しました。", error);
@@ -615,10 +618,10 @@ function setupPlanForm() {
 async function renderTodayPlans() {
   const list = document.getElementById("today-plans");
   // 進行中の活動日を表示
-const dateDisplay = document.getElementById("active-date-display");
-const [year, month, day] = activeDate.split("-");
+  const dateDisplay = document.getElementById("active-date-display");
+  const [year, month, day] = activeDate.split("-");
 
-dateDisplay.textContent = `${year}年${Number(month)}月${Number(day)}日`;
+  dateDisplay.textContent = `${year}年${Number(month)}月${Number(day)}日`;
 
   // 現在進行中の日付を取得
   const todayDate = activeDate;
@@ -785,10 +788,10 @@ async function renderTodayRecords() {
         recordForm.reset();
 
         // 予定の日付と項目を表示
-        document.getElementById("planned-record-date").textContent =
-          plan.date;
-        document.getElementById("planned-record-item").textContent =
-          item ? item.name : "登録項目なし";
+        document.getElementById("planned-record-date").textContent = plan.date;
+        document.getElementById("planned-record-item").textContent = item
+          ? item.name
+          : "登録項目なし";
 
         // 既存の実績内容をフォームに読み込む
         document.getElementById("planned-record-status").value =
@@ -968,6 +971,121 @@ async function renderTodayRecords() {
   });
 }
 
+// 簡易登録欄に過去の予定を表示
+async function renderSimpleRecords() {
+  const list = document.getElementById("simple-records-list");
+
+  const plans = await getPlans();
+  const items = await getItems();
+
+  list.replaceChildren();
+
+  // 過去に予定を作成した項目を抽出
+  const plannedItemIds = [...new Set(plans.map((plan) => plan.itemId))];
+
+  if (plannedItemIds.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "過去の予定がある項目はありません。";
+    list.appendChild(message);
+    return;
+  }
+
+  let displayedCount = 0;
+
+  plannedItemIds.forEach((itemId) => {
+    const item = items.find((item) => item.id === itemId);
+
+    if (!item) return;
+
+    const itemPlans = plans
+      .filter((plan) => plan.itemId === itemId && plan.date < activeDate)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    if (itemPlans.length === 0) return;
+
+    displayedCount++;
+
+    const card = document.createElement("div");
+    card.className = "simple-record-card";
+
+    const heading = document.createElement("h4");
+    heading.textContent = item.name;
+    card.appendChild(heading);
+
+    const dateSelect = document.createElement("select");
+
+    itemPlans.forEach((plan) => {
+      const option = document.createElement("option");
+      option.value = plan.id;
+      option.textContent = `${plan.date}：${plan.content || "内容なし"}`;
+      dateSelect.appendChild(option);
+    });
+
+    card.appendChild(dateSelect);
+
+    const content = document.createElement("p");
+    const method = document.createElement("p");
+
+    function updateSelectedPlan() {
+      const selectedPlan = itemPlans.find(
+        (plan) => plan.id === Number(dateSelect.value),
+      );
+
+      content.textContent = `予定内容：${selectedPlan.content || "内容なし"}`;
+
+      method.textContent = `方法：${selectedPlan.method || "指定なし"}`;
+    }
+
+    dateSelect.addEventListener("change", updateSelectedPlan);
+
+    updateSelectedPlan();
+
+    card.appendChild(content);
+    card.appendChild(method);
+
+    // 今日の予定として登録するボタン
+    const registerButton = document.createElement("button");
+    registerButton.type = "button";
+    registerButton.textContent = "今日の予定に登録";
+
+    registerButton.addEventListener("click", async () => {
+      const selectedPlan = itemPlans.find(
+        (plan) => plan.id === Number(dateSelect.value),
+      );
+
+      if (!selectedPlan) return;
+
+      try {
+        await addPlan({
+          date: activeDate,
+          itemId: itemId,
+          content: selectedPlan.content || "",
+          method: selectedPlan.method || "",
+        });
+
+        await renderTodayPlans();
+        await renderTodayRecords();
+        await renderSimpleRecords();
+
+        alert("今日の予定に登録しました。");
+      } catch (error) {
+        console.error("簡易登録に失敗しました。", error);
+        alert("今日の予定を登録できませんでした。");
+      }
+    });
+
+    card.appendChild(registerButton);
+
+    list.appendChild(card);
+  });
+
+  if (displayedCount === 0) {
+    const message = document.createElement("p");
+    message.textContent = "引き継げる過去の予定はありません。";
+    list.appendChild(message);
+  }
+}
+
 // 今日の振り返りを読み込む
 async function renderTodayReflection() {
   const date = selectedRecordDate;
@@ -1020,14 +1138,14 @@ function setupDailyReflectionForm() {
 
         await saveActiveDate(activeDate);
 
-// 記録画面の日付も新しい活動日に変更
-selectedRecordDate = activeDate;
-document.getElementById("record-date").value = activeDate;
+        // 記録画面の日付も新しい活動日に変更
+        selectedRecordDate = activeDate;
+        document.getElementById("record-date").value = activeDate;
 
-// 画面を更新
-await renderTodayPlans();
-await renderTodayRecords();
-await renderTodayReflection();
+        // 画面を更新
+        await renderTodayPlans();
+        await renderTodayRecords();
+        await renderTodayReflection();
       }
 
       alert("一日の振り返りを完了しました。");
@@ -1180,9 +1298,9 @@ function setupUnplannedRecordForm() {
   // 登録ボタン
   addButton.addEventListener("click", async () => {
     editingUnplannedRecordId = null;
-      // 予定実績の編集状態を解除
-  editingPlannedRecordId = null;
-  editingPlannedRecordPlanId = null;
+    // 予定実績の編集状態を解除
+    editingPlannedRecordId = null;
+    editingPlannedRecordPlanId = null;
 
     try {
       const items = await getVisibleItems();
@@ -1229,7 +1347,7 @@ function setupUnplannedRecordForm() {
         "unplanned-record-duration",
       ).value;
 
-                  // 予定外の実績データを作成
+      // 予定外の実績データを作成
       const recordData = {
         planId: null,
         date: document.getElementById("unplanned-record-date").value,
@@ -1269,14 +1387,11 @@ function setupUnplannedRecordForm() {
   });
 }
 
-
 // 記録画面の予定専用フォームを設定
 function setupPlannedRecordForm() {
   const formSection = document.getElementById("planned-record-form-section");
   const recordForm = document.getElementById("planned-record-form");
-  const cancelButton = document.getElementById(
-    "cancel-planned-record-button",
-  );
+  const cancelButton = document.getElementById("cancel-planned-record-button");
 
   // 予定実績を保存
   recordForm.addEventListener("submit", async (event) => {
@@ -1290,18 +1405,14 @@ function setupPlannedRecordForm() {
 
       // 編集対象の予定を取得
       const plans = await getPlansByDate(selectedRecordDate);
-      const plan = plans.find(
-        (plan) => plan.id === editingPlannedRecordPlanId,
-      );
+      const plan = plans.find((plan) => plan.id === editingPlannedRecordPlanId);
 
       if (!plan) {
         alert("対象の予定が見つかりません。");
         return;
       }
 
-      const status = document.getElementById(
-        "planned-record-status",
-      ).value;
+      const status = document.getElementById("planned-record-status").value;
       const durationValue = document.getElementById(
         "planned-record-duration",
       ).value;

@@ -370,9 +370,91 @@
               </form>
             </div>
 
+            <!-- 予定した行動の実績編集フォーム -->
+            <div id="planned-record-form-section" hidden>
+              <h3>予定した行動の実績を編集する</h3>
+
+              <form id="planned-record-form">
+                <div class="form-group">
+                  <label>日付</label>
+                  <p id="planned-record-date"></p>
+                </div>
+
+                <div class="form-group">
+                  <label>項目</label>
+                  <p id="planned-record-item"></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-status">実施状況</label>
+                  <select id="planned-record-status" required>
+                    <option value="">選択してください</option>
+                    <option value="completed">実施済み</option>
+                    <option value="partial">一部実施</option>
+                    <option value="not_done">未実施</option>
+                    <option value="postponed">延期</option>
+                    <option value="cancelled">中止</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-content"
+                    >実際に取り組んだ内容</label
+                  >
+                  <textarea id="planned-record-content" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-method">学習方法・活動方法</label>
+                  <input type="text" id="planned-record-method" />
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-duration"
+                    >おおよその所要時間</label
+                  >
+                  <select id="planned-record-duration">
+                    <option value="">記録しない</option>
+                    <option value="3">3分未満</option>
+                    <option value="10">10分程度</option>
+                    <option value="30">30分程度</option>
+                    <option value="60">1時間程度</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-reason"
+                    >実施できなかった理由</label
+                  >
+                  <textarea id="planned-record-reason" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="planned-record-memo">気づき・メモ</label>
+                  <textarea id="planned-record-memo" rows="3"></textarea>
+                </div>
+
+                <button type="submit">実績を保存する</button>
+                <button type="button" id="cancel-planned-record-button">
+                  キャンセル
+                </button>
+              </form>
+            </div>
+
             <div id="records-list">
               <p>日付ごとの記録をここに表示します。</p>
             </div>
+
+            <!-- 簡易登録 -->
+            <section id="simple-record-section">
+              <h3>簡易登録</h3>
+              <p>過去の予定を引き継いで、今日の予定を作成します。</p>
+
+              <!-- 項目ごとの簡易登録欄を表示 -->
+              <div id="simple-records-list">
+                <p>簡易登録できる項目を読み込んでいます。</p>
+              </div>
+            </section>
 
             <!-- 一日の振り返り -->
             <section id="daily-reflection-section">
