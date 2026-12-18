@@ -978,6 +978,20 @@ async function renderSimpleRecords() {
   const plans = await getPlans();
   const items = await getItems();
 
+  // 活動日の前日を取得
+const previousDate = new Date(`${activeDate}T00:00:00`);
+previousDate.setDate(previousDate.getDate() - 1);
+
+const previousDateString =
+  `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}-${String(previousDate.getDate()).padStart(2, "0")}`;
+
+// すでに簡易登録に使用された元の予定IDを取得
+const registeredSourcePlanIds = new Set(
+  plans
+    .filter((plan) => plan.sourcePlanId !== null && plan.sourcePlanId !== undefined)
+    .map((plan) => plan.sourcePlanId)
+);
+
   list.replaceChildren();
 
   // 過去に予定を作成した項目を抽出
@@ -998,8 +1012,12 @@ async function renderSimpleRecords() {
     if (!item) return;
 
     const itemPlans = plans
-      .filter((plan) => plan.itemId === itemId && plan.date < activeDate)
-      .sort((a, b) => b.date.localeCompare(a.date));
+  .filter((plan) =>
+    plan.itemId === itemId &&
+    plan.date === previousDateString &&
+    !registeredSourcePlanIds.has(plan.id)
+  )
+  .sort((a, b) => b.date.localeCompare(a.date));
 
     if (itemPlans.length === 0) return;
 
@@ -1057,11 +1075,12 @@ async function renderSimpleRecords() {
 
       try {
         await addPlan({
-          date: activeDate,
-          itemId: itemId,
-          content: selectedPlan.content || "",
-          method: selectedPlan.method || "",
-        });
+  date: activeDate,
+  itemId: itemId,
+  content: selectedPlan.content || "",
+  method: selectedPlan.method || "",
+  sourcePlanId: selectedPlan.id,
+});
 
         await renderTodayPlans();
         await renderTodayRecords();
@@ -1146,6 +1165,7 @@ function setupDailyReflectionForm() {
         await renderTodayPlans();
         await renderTodayRecords();
         await renderTodayReflection();
+        await renderSimpleRecords();
       }
 
       alert("一日の振り返りを完了しました。");

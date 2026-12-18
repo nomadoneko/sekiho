@@ -1,21 +1,11 @@
-
 /* =========================
    積歩 SEKIHO
    予定管理
 ========================= */
 
-import {
-  saveData,
-  getAllData,
-  getData,
-  deleteData
-} from "./db.js";
+import { saveData, getAllData, getData, deleteData } from "./db.js";
 
-import {
-  getRecordsByDate,
-  deleteRecord,
-  updateRecord
-} from "./records.js";
+import { getRecordsByDate, deleteRecord, updateRecord } from "./records.js";
 
 /**
  * 予定を新規登録する
@@ -27,7 +17,8 @@ export async function addPlan(planData) {
     content: planData.content.trim(),
     method: planData.method || "",
     status: "未記録",
-    createdAt: new Date().toISOString()
+    sourcePlanId: planData.sourcePlanId ?? null,
+    createdAt: new Date().toISOString(),
   };
 
   if (!plan.date) {
@@ -37,7 +28,6 @@ export async function addPlan(planData) {
   if (plan.itemId === undefined || plan.itemId === null) {
     throw new Error("項目を選択してください。");
   }
-
 
   return await saveData("plans", plan);
 }
@@ -55,9 +45,7 @@ export async function getPlans() {
 export async function getPlansByDate(date) {
   const plans = await getPlans();
 
-  return plans
-    .filter(plan => plan.date === date)
-    .sort((a, b) => a.id - b.id);
+  return plans.filter((plan) => plan.date === date).sort((a, b) => a.id - b.id);
 }
 
 /**
@@ -76,7 +64,7 @@ export async function updatePlan(id, planData) {
     itemId: planData.itemId,
     content: planData.content.trim(),
     method: planData.method || "",
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 
   if (!updatedPlan.date) {
@@ -86,7 +74,6 @@ export async function updatePlan(id, planData) {
   if (updatedPlan.itemId === undefined || updatedPlan.itemId === null) {
     throw new Error("項目を選択してください。");
   }
-
 
   return await saveData("plans", updatedPlan);
 }
@@ -123,7 +110,7 @@ export async function deletePlanWithRecord(planId) {
   }
 
   const records = await getRecordsByDate(plan.date);
-  const record = records.find(item => item.planId === planId);
+  const record = records.find((item) => item.planId === planId);
 
   if (record) {
     await deleteRecord(record.id);
@@ -141,12 +128,12 @@ export async function updatePlanWithRecord(id, planData) {
   }
 
   const records = await getRecordsByDate(currentPlan.date);
-  const record = records.find(item => item.planId === id);
+  const record = records.find((item) => item.planId === id);
 
   if (record) {
     await updateRecord(record.id, {
       date: planData.date,
-      itemId: Number(planData.itemId)
+      itemId: Number(planData.itemId),
     });
   }
 
