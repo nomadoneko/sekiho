@@ -773,7 +773,7 @@ async function renderTodayRecords() {
     editButton.type = "button";
     editButton.textContent = record ? "実績を編集" : "実績を登録";
 
-    editButton.addEventListener("click", () => {
+    editButton.addEventListener("click", async () => {
       try {
         const formSection = document.getElementById(
           "planned-record-form-section",
@@ -793,19 +793,33 @@ async function renderTodayRecords() {
           ? item.name
           : "登録項目なし";
 
-        // 既存の実績内容をフォームに読み込む
+        // 今日の実績がなければ、同じ項目の過去の実績を取得
+        let previousRecord = null;
+
+        if (!record) {
+          const allRecords = await getRecords();
+
+          previousRecord =
+            allRecords
+              .filter((r) => r.itemId === plan.itemId && r.date < plan.date)
+              .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+        }
+
+        // 今日の実績、または前回の実績をフォームに反映
+        const recordToUse = record || previousRecord;
+
         document.getElementById("planned-record-status").value =
-          record?.status || "";
+          recordToUse?.status || "";
         document.getElementById("planned-record-content").value =
-          record?.content || "";
+          recordToUse?.content || "";
         document.getElementById("planned-record-method").value =
-          record?.method || plan.method || "";
+          recordToUse?.method || plan.method || "";
         document.getElementById("planned-record-duration").value =
-          record?.duration ?? "";
+          recordToUse?.duration ?? "";
         document.getElementById("planned-record-reason").value =
-          record?.reason || "";
+          recordToUse?.reason || "";
         document.getElementById("planned-record-memo").value =
-          record?.memo || "";
+          recordToUse?.memo || "";
 
         // 予定専用フォームを表示
         formSection.hidden = false;
@@ -979,18 +993,19 @@ async function renderSimpleRecords() {
   const items = await getItems();
 
   // 活動日の前日を取得
-const previousDate = new Date(`${activeDate}T00:00:00`);
-previousDate.setDate(previousDate.getDate() - 1);
+  const previousDate = new Date(`${activeDate}T00:00:00`);
+  previousDate.setDate(previousDate.getDate() - 1);
 
-const previousDateString =
-  `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}-${String(previousDate.getDate()).padStart(2, "0")}`;
+  const previousDateString = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}-${String(previousDate.getDate()).padStart(2, "0")}`;
 
-// すでに簡易登録に使用された元の予定IDを取得
-const registeredSourcePlanIds = new Set(
-  plans
-    .filter((plan) => plan.sourcePlanId !== null && plan.sourcePlanId !== undefined)
-    .map((plan) => plan.sourcePlanId)
-);
+  // すでに簡易登録に使用された元の予定IDを取得
+  const registeredSourcePlanIds = new Set(
+    plans
+      .filter(
+        (plan) => plan.sourcePlanId !== null && plan.sourcePlanId !== undefined,
+      )
+      .map((plan) => plan.sourcePlanId),
+  );
 
   list.replaceChildren();
 
@@ -1012,12 +1027,13 @@ const registeredSourcePlanIds = new Set(
     if (!item) return;
 
     const itemPlans = plans
-  .filter((plan) =>
-    plan.itemId === itemId &&
-    plan.date === previousDateString &&
-    !registeredSourcePlanIds.has(plan.id)
-  )
-  .sort((a, b) => b.date.localeCompare(a.date));
+      .filter(
+        (plan) =>
+          plan.itemId === itemId &&
+          plan.date === previousDateString &&
+          !registeredSourcePlanIds.has(plan.id),
+      )
+      .sort((a, b) => b.date.localeCompare(a.date));
 
     if (itemPlans.length === 0) return;
 
@@ -1075,12 +1091,12 @@ const registeredSourcePlanIds = new Set(
 
       try {
         await addPlan({
-  date: activeDate,
-  itemId: itemId,
-  content: selectedPlan.content || "",
-  method: selectedPlan.method || "",
-  sourcePlanId: selectedPlan.id,
-});
+          date: activeDate,
+          itemId: itemId,
+          content: selectedPlan.content || "",
+          method: selectedPlan.method || "",
+          sourcePlanId: selectedPlan.id,
+        });
 
         await renderTodayPlans();
         await renderTodayRecords();
