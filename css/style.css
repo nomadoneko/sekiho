@@ -275,3 +275,14 @@ button:active {
   background: #f5e9e6 !important;
   color: #98584d !important;
 }
+
+/* ホーム画面の実績登録状況 */
+.record-status-completed {
+  color: #2e7d32 !important;
+  font-weight: bold;
+}
+
+.record-status-partial {
+  color: #b8860b !important;
+  font-weight: bold;
+}

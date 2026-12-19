@@ -628,6 +628,7 @@ async function renderTodayPlans() {
 
   // 予定と項目を取得
   const plans = await getPlansByDate(todayDate);
+  const records = await getRecordsByDate(todayDate);
   const items = await getItems();
 
   list.replaceChildren();
@@ -644,6 +645,7 @@ async function renderTodayPlans() {
     card.className = "plan-card";
 
     const item = items.find((item) => item.id === plan.itemId);
+    const record = records.find((record) => record.planId === plan.id);
 
     const title = document.createElement("h3");
     title.textContent = item ? item.name : "項目が見つかりません";
@@ -659,9 +661,31 @@ async function renderTodayPlans() {
       card.appendChild(method);
     }
 
-    const status = document.createElement("p");
-    status.textContent = "状態：" + plan.status;
-    card.appendChild(status);
+    // 実績の登録状況を表示
+    const recordStatus = document.createElement("p");
+
+    const statusLabels = {
+      completed: "実施済み",
+      partial: "一部実施",
+      not_done: "未実施",
+      postponed: "延期",
+      cancelled: "中止",
+    };
+
+    if (!record) {
+      recordStatus.textContent = "未登録";
+    } else {
+      const label = statusLabels[record.status] || record.status;
+      recordStatus.textContent = `実績登録済み・${label}`;
+
+      if (record.status === "completed") {
+        recordStatus.classList.add("record-status-completed");
+      } else if (record.status === "partial") {
+        recordStatus.classList.add("record-status-partial");
+      }
+    }
+
+    card.appendChild(recordStatus);
 
     // 実績入力ボタン
     const recordButton = document.createElement("button");
@@ -754,9 +778,18 @@ async function renderTodayRecords() {
     };
 
     const status = document.createElement("p");
-    status.textContent = record
-      ? `実施状況：${statusLabels[record.status] || record.status}`
-      : "実施状況：未記録";
+
+    if (!record) {
+      status.textContent = "実施状況：未記録";
+    } else {
+      status.textContent = `実施状況：${statusLabels[record.status] || record.status}`;
+
+      if (record.status === "completed") {
+        status.classList.add("record-status-completed");
+      } else if (record.status === "partial") {
+        status.classList.add("record-status-partial");
+      }
+    }
 
     card.appendChild(status);
 
@@ -893,6 +926,13 @@ async function renderTodayRecords() {
 
     const status = document.createElement("p");
     status.textContent = `実施状況：${statusLabels[record.status] || record.status}`;
+
+    if (record.status === "completed") {
+      status.classList.add("record-status-completed");
+    } else if (record.status === "partial") {
+      status.classList.add("record-status-partial");
+    }
+
     card.appendChild(status);
 
     const content = document.createElement("p");
