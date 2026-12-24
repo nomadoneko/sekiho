@@ -77,6 +77,83 @@ function getLocalDateString() {
   return `${year}-${month}-${day}`;
 }
 
+// 時間入力ボタンの設定
+function setupDurationInput(inputId) {
+  const hiddenInput = document.getElementById(inputId);
+  const formGroup = hiddenInput.closest(".form-group");
+  const buttons = formGroup.querySelectorAll("[data-duration]");
+  const customArea = formGroup.querySelector(".duration-custom");
+  const customInput = customArea.querySelector("input");
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const value = button.dataset.duration;
+
+      buttons.forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
+
+      if (value === "custom") {
+        customArea.hidden = false;
+        hiddenInput.value = customInput.value;
+        customInput.focus();
+      } else {
+        hiddenInput.value = value;
+        customArea.hidden = true;
+        customInput.value = "";
+      }
+    });
+  });
+
+  customInput.addEventListener("input", () => {
+    hiddenInput.value = customInput.value;
+  });
+
+  // フォームのリセット時に表示も初期化
+  hiddenInput.form.addEventListener("reset", () => {
+    setTimeout(() => {
+      hiddenInput.value = "";
+      customInput.value = "";
+      customArea.hidden = true;
+
+      buttons.forEach((button) => {
+        button.classList.remove("active");
+      });
+    });
+  });
+}
+
+// 登録済みの時間を入力欄に復元
+function setDurationInputValue(inputId, value) {
+  const hiddenInput = document.getElementById(inputId);
+  const formGroup = hiddenInput.closest(".form-group");
+  const buttons = formGroup.querySelectorAll("[data-duration]");
+  const customArea = formGroup.querySelector(".duration-custom");
+  const customInput = customArea.querySelector("input");
+
+  const duration = value === null || value === "" ? "" : String(value);
+
+  hiddenInput.value = duration;
+  customInput.value = "";
+  customArea.hidden = true;
+
+  buttons.forEach((button) => {
+    const selected = button.dataset.duration === duration;
+
+    button.classList.toggle("active", selected);
+
+    if (button.dataset.duration === "custom" && duration !== "") {
+      const isPreset = ["3", "15", "30", "60", "90"].includes(duration);
+
+      if (!isPreset) {
+        button.classList.add("active");
+        customArea.hidden = false;
+        customInput.value = duration;
+      }
+    }
+  });
+}
+
 /* -------------------------
    アプリの初期化
 ------------------------- */
@@ -97,6 +174,11 @@ async function initializeApp() {
     setupItemForm();
     setupFixedMemoForm();
     setupPlanForm();
+
+    setupDurationInput("record-duration");
+    setupDurationInput("unplanned-record-duration");
+    setupDurationInput("planned-record-duration");
+
     setupRecordForm();
     setupUnplannedRecordForm();
     setupPlannedRecordForm();
@@ -847,8 +929,10 @@ async function renderTodayRecords() {
           recordToUse?.content || "";
         document.getElementById("planned-record-method").value =
           recordToUse?.method || plan.method || "";
-        document.getElementById("planned-record-duration").value =
-          recordToUse?.duration ?? "";
+        setDurationInputValue(
+          "planned-record-duration",
+          recordToUse?.duration ?? "",
+        );
         document.getElementById("planned-record-reason").value =
           recordToUse?.reason || "";
         document.getElementById("planned-record-memo").value =
@@ -979,8 +1063,10 @@ async function renderTodayRecords() {
           record.content || "";
         document.getElementById("unplanned-record-method").value =
           record.method || "";
-        document.getElementById("unplanned-record-duration").value =
-          record.duration ?? "";
+        setDurationInputValue(
+          "unplanned-record-duration",
+          record.duration ?? "",
+        );
         document.getElementById("unplanned-record-reason").value =
           record.reason || "";
         document.getElementById("unplanned-record-memo").value =
@@ -1261,8 +1347,7 @@ async function openRecordForm(plan) {
       document.getElementById("record-method").value =
         existingRecord.method || "";
 
-      document.getElementById("record-duration").value =
-        existingRecord.duration ?? "";
+      setDurationInputValue("record-duration", existingRecord.duration ?? "");
 
       document.getElementById("record-reason").value =
         existingRecord.reason || "";

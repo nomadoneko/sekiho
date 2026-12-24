@@ -232,7 +232,7 @@ button:active {
   background: #ffffff;
   color: var(--color-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   resize: vertical;
 }
 
@@ -285,4 +285,11 @@ button:active {
 .record-status-partial {
   color: #b8860b !important;
   font-weight: bold;
+}
+
+/* 入力時の自動ズームを防ぐ */
+input,
+select,
+textarea {
+  font-size: 16px;
 }

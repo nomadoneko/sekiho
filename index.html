@@ -126,14 +126,20 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="record-duration">おおよその所要時間</label>
-                  <select id="record-duration">
-                    <option value="">記録しない</option>
-                    <option value="3">3分未満</option>
-                    <option value="10">10分程度</option>
-                    <option value="30">30分程度</option>
-                    <option value="60">1時間程度</option>
-                  </select>
+                  <label>時間</label>
+                  <div class="duration-options">
+                    <button type="button" data-duration="3">3分</button>
+                    <button type="button" data-duration="15">15分</button>
+                    <button type="button" data-duration="30">30分</button>
+                    <button type="button" data-duration="60">60分</button>
+                    <button type="button" data-duration="90">90分</button>
+                    <button type="button" data-duration="custom">任意</button>
+                  </div>
+                  <input type="hidden" id="record-duration" value="" />
+                  <div class="duration-custom" hidden>
+                    <input type="number" min="1" step="1" placeholder="分" />
+                    <span>分</span>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -339,16 +345,24 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="unplanned-record-duration"
-                    >おおよその所要時間</label
-                  >
-                  <select id="unplanned-record-duration">
-                    <option value="">記録しない</option>
-                    <option value="3">3分未満</option>
-                    <option value="10">10分程度</option>
-                    <option value="30">30分程度</option>
-                    <option value="60">1時間程度</option>
-                  </select>
+                  <label>時間</label>
+                  <div class="duration-options">
+                    <button type="button" data-duration="3">3分</button>
+                    <button type="button" data-duration="15">15分</button>
+                    <button type="button" data-duration="30">30分</button>
+                    <button type="button" data-duration="60">60分</button>
+                    <button type="button" data-duration="90">90分</button>
+                    <button type="button" data-duration="custom">任意</button>
+                  </div>
+                  <input
+                    type="hidden"
+                    id="unplanned-record-duration"
+                    value=""
+                  />
+                  <div class="duration-custom" hidden>
+                    <input type="number" min="1" step="1" placeholder="分" />
+                    <span>分</span>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -410,16 +424,20 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="planned-record-duration"
-                    >おおよその所要時間</label
-                  >
-                  <select id="planned-record-duration">
-                    <option value="">記録しない</option>
-                    <option value="3">3分未満</option>
-                    <option value="10">10分程度</option>
-                    <option value="30">30分程度</option>
-                    <option value="60">1時間程度</option>
-                  </select>
+                  <label>時間</label>
+                  <div class="duration-options">
+                    <button type="button" data-duration="3">3分</button>
+                    <button type="button" data-duration="15">15分</button>
+                    <button type="button" data-duration="30">30分</button>
+                    <button type="button" data-duration="60">60分</button>
+                    <button type="button" data-duration="90">90分</button>
+                    <button type="button" data-duration="custom">任意</button>
+                  </div>
+                  <input type="hidden" id="planned-record-duration" value="" />
+                  <div class="duration-custom" hidden>
+                    <input type="number" min="1" step="1" placeholder="分" />
+                    <span>分</span>
+                  </div>
                 </div>
 
                 <div class="form-group">
