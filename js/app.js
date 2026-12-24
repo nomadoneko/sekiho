@@ -86,39 +86,49 @@ function setupDurationInput(inputId) {
   const customInput = customArea.querySelector("input");
 
   buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const value = button.dataset.duration;
+  button.addEventListener("click", () => {
+    const value = button.dataset.duration;
+    const isSelected = button.classList.contains("active");
 
+    // 選択済みのボタンを再度押した場合は解除
+    if (isSelected) {
       buttons.forEach((item) => {
-        item.classList.toggle("active", item === button);
+        item.classList.remove("active");
       });
 
-      if (value === "custom") {
-        customArea.hidden = false;
-        hiddenInput.value = customInput.value;
-        customInput.focus();
-      } else {
-        hiddenInput.value = value;
-        customArea.hidden = true;
-        customInput.value = "";
-      }
+      hiddenInput.value = "";
+      customInput.value = "";
+      customArea.hidden = true;
+      return;
+    }
+
+    buttons.forEach((item) => {
+      item.classList.toggle("active", item === button);
     });
+
+    if (value === "custom") {
+      customArea.hidden = false;
+      hiddenInput.value = customInput.value;
+      customInput.focus();
+    } else {
+      hiddenInput.value = value;
+      customArea.hidden = true;
+      customInput.value = "";
+    }
   });
+});
 
   customInput.addEventListener("input", () => {
     hiddenInput.value = customInput.value;
   });
 
-  // フォームのリセット時に表示も初期化
+    // フォームのリセット時に表示も初期化
   hiddenInput.form.addEventListener("reset", () => {
-    setTimeout(() => {
-      hiddenInput.value = "";
-      customInput.value = "";
-      customArea.hidden = true;
+    customInput.value = "";
+    customArea.hidden = true;
 
-      buttons.forEach((button) => {
-        button.classList.remove("active");
-      });
+    buttons.forEach((button) => {
+      button.classList.remove("active");
     });
   });
 }
